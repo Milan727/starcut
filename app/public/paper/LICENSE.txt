@@ -1,0 +1,9 @@
+Paper textures in this folder are derived from ambientCG (https://ambientcg.com),
+released under CC0 1.0 Universal (public domain). No attribution is required;
+credit is given as a courtesy.
+
+coldpress.jpg  <- Paper001      speckled.jpg <- Paper002     tissue.jpg  <- Paper003
+ribbed.jpg     <- Paper004      cardstock.jpg <- Cardboard002 scuffed.jpg <- Cardboard004
+
+Each was converted to greyscale, resized to 1280px and contrast-normalised
+around mid-grey so it can be tinted with any paper colour.
