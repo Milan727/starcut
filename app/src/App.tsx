@@ -55,6 +55,7 @@ function loadSaved(): Saved {
     const saved = JSON.parse(raw) as Partial<Saved>
     const design = { ...DEFAULT_DESIGN, ...saved.design, caption: { ...DEFAULT_DESIGN.caption, ...saved.design?.caption } }
     if (!FRAME_BY_KEY[design.frame]) design.frame = DEFAULT_DESIGN.frame
+    if (typeof design.words !== 'string') design.words = ''
     if (!FONTS.some((f) => f.key === design.caption.font)) design.caption.font = DEFAULT_DESIGN.caption.font
     const grid = GRIDS.find((g) => g.cols === saved.puzzle?.cols && g.rows === saved.puzzle?.rows) ?? DEFAULT_PUZZLE
     const puzzle = { cols: grid.cols, rows: grid.rows, blank: typeof saved.puzzle?.blank === 'string' ? saved.puzzle.blank : DEFAULT_PUZZLE.blank }
@@ -563,7 +564,7 @@ export default function App() {
         ))}
       </div>
 
-      <FrameSheet open={sheet === 'frame'} onClose={closeSheet} source={thumbSource} sourceVersion={thumbVersion} design={design} onChange={patch} />
+      <FrameSheet open={sheet === 'frame'} onClose={closeSheet} source={thumbSource} sourceVersion={thumbVersion} design={design} onChange={patch} preview={livePreview} />
       <PaperSheet open={sheet === 'paper'} onClose={closeSheet} design={design} onChange={patch} ready={texturesReady} preview={livePreview} />
       <TextSheet open={sheet === 'text'} onClose={closeSheet} caption={design.caption} onChange={(caption) => patch({ caption })} preview={livePreview} />
       <LookSheet open={sheet === 'look'} onClose={closeSheet} look={look} onChange={setLook} preview={livePreview} />
@@ -608,14 +609,14 @@ function LiveCard({ source, render, version }: { source: HTMLCanvasElement; rend
 
 function FrameRowArt({ source, design, version }: { source: HTMLCanvasElement; design: Design; version: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const { frame, variant, paper, paperColor } = design
+  const { frame, variant, words, paper, paperColor } = design
   useEffect(() => {
     const target = ref.current
     if (!target) return
-    const art = paperPanel(source, { frame, variant, place: DEFAULT_PLACEMENT, paper, paperColor, shadow: 25 })
+    const art = paperPanel(source, { frame, variant, words, place: DEFAULT_PLACEMENT, paper, paperColor, shadow: 25 })
     target.width = art.width
     target.height = art.height
     target.getContext('2d')?.drawImage(art, 0, 0)
-  }, [source, frame, variant, paper, paperColor, version])
+  }, [source, frame, variant, words, paper, paperColor, version])
   return <canvas ref={ref} className="thumb-canvas" />
 }

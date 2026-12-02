@@ -54,6 +54,8 @@ export const fontCss = (key: string, px: number) => (FONTS.find((f) => f.key ===
 export interface Design {
   frame: string
   variant: number
+  /** What the "Your words" frame says; a line break starts a new line. */
+  words: string
   /** Colour of the shapes on the photo half, or 'none'. */
   frameColor: string
   place: Placement
@@ -71,6 +73,7 @@ export const DEFAULT_CROP: Crop = { aspect: '4:5', zoom: 1, x: 0.5, y: 0.5, flip
 export const DEFAULT_DESIGN: Design = {
   frame: 'star-swarm',
   variant: 0,
+  words: '',
   frameColor: '#ffffff',
   place: DEFAULT_PLACEMENT,
   layout: 'top',
@@ -125,7 +128,7 @@ export const layoutColumns = (layout: Layout) => SPOTS[layout].cols
 export const layoutRows = (layout: Layout) => SPOTS[layout].rows
 
 /** The paper half: photo pieces cut along the pattern, lifted off the paper by the shadow. */
-export function paperPanel(photo: HTMLCanvasElement, design: Pick<Design, 'frame' | 'variant' | 'place' | 'paper' | 'paperColor' | 'shadow'>): HTMLCanvasElement {
+export function paperPanel(photo: HTMLCanvasElement, design: Pick<Design, 'frame' | 'variant' | 'place' | 'paper' | 'paperColor' | 'shadow'> & Partial<Pick<Design, 'words'>>): HTMLCanvasElement {
   const W = photo.width
   const H = photo.height
   const unit = Math.min(W, H)
@@ -136,7 +139,7 @@ export function paperPanel(photo: HTMLCanvasElement, design: Pick<Design, 'frame
   const cut = makeCanvas(W, H)
   const c = ctx2d(cut)
   c.fillStyle = '#000'
-  paintPattern(c, piecesFor(design.frame, design.variant, W / H), W, H, design.place, FRAME_BY_KEY[design.frame]?.rule)
+  paintPattern(c, piecesFor(design.frame, design.variant, W / H, design.words), W, H, design.place, FRAME_BY_KEY[design.frame]?.rule)
   c.globalCompositeOperation = 'source-in'
   c.drawImage(photo, 0, 0)
   if (design.shadow > 0) {
@@ -189,7 +192,7 @@ export function composeCard(photo: HTMLCanvasElement, design: Design): HTMLCanva
     g.save()
     g.translate(vx, vy)
     g.fillStyle = design.frameColor
-    paintPattern(g, piecesFor(design.frame, design.variant, W / H), W, H, design.place, FRAME_BY_KEY[design.frame]?.rule)
+    paintPattern(g, piecesFor(design.frame, design.variant, W / H, design.words), W, H, design.place, FRAME_BY_KEY[design.frame]?.rule)
     g.restore()
   }
   // Where the two halves meet, the paper casts a soft shadow onto the photo.

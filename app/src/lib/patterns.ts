@@ -33,7 +33,7 @@ export interface FrameDef {
   rule: CanvasFillRule
   /** Patterns that should cover the whole panel get its aspect (width / height). */
   /** Pass `variant` through when the frame designs its own 1 · 2 · 3 looks (see `ownVariants`). */
-  build: (random: () => number, aspect: number, variant: number) => Piece[]
+  build: (random: () => number, aspect: number, variant: number, text: string) => Piece[]
   /** Symmetric frames can't be varied by re-rolling and mirroring, so they draw each variant themselves. */
   ownVariants?: boolean
 }
@@ -228,6 +228,65 @@ function words(variant: number, o: WordsOptions): Piece[] {
   const top = (o.y ?? 0) - ((o.lines.length - 1) * lead) / 2
   const pieces: Piece[] = o.lines.map((text, i) => ({ shape: 'text', text, font, x: 0, y: top + i * lead, r: o.size, rot: 0, fit: 0.86 }))
   return pieces.concat(o.extras?.(variant) ?? [])
+}
+
+/** Most lines a "Your words" frame shows, and most characters it accepts. */
+export const MAX_WORD_LINES = 4
+export const MAX_WORDS_LENGTH = 60
+
+/** Ready-made slang for the "surprise me" button. */
+export const SLANG = [
+  'no cap', "it's giving", 'ate.', 'rent free', 'main character', 'lowkey obsessed', 'vibe check',
+  'understood the assignment', 'touch grass', 'bestie', 'slay', 'era', 'iconic', 'girl dinner', 'feral', 'mood',
+  'not me crying', 'ick', 'periodt', 'core memory', 'delulu', 'brb, thriving', 'say less', 'big yikes',
+]
+
+/** Greedy word wrap at `width` characters (a word longer than that keeps its own line). */
+function wrap(line: string, width: number): string[] {
+  const out: string[] = []
+  for (const word of line.split(/\s+/)) {
+    const last = out.length - 1
+    if (last >= 0 && out[last].length + 1 + word.length <= width) out[last] += ` ${word}`
+    else out.push(word)
+  }
+  return out
+}
+
+/** Lines longer than this wrap on their own, so a long phrase isn't shrunk to a thin strip. */
+const WRAP_AT = 16
+
+/**
+ * The typed words as frame lines: one per line break, blanks dropped. Long lines wrap into the
+ * fewest balanced lines that fit, while there's room under MAX_WORD_LINES.
+ */
+export function wordLines(text: string): string[] {
+  const typed = text.split('\n').map((line) => line.trim().replace(/\s+/g, ' ')).filter(Boolean).slice(0, MAX_WORD_LINES)
+  if (!typed.length) return ['your', 'words']
+  let spare = MAX_WORD_LINES - typed.length
+  return typed.flatMap((line) => {
+    if (line.length <= WRAP_AT || spare <= 0) return [line]
+    const want = Math.min(1 + spare, Math.ceil(line.length / WRAP_AT))
+    // Narrowest width that still wraps into `want` lines, so the lines come out even.
+    const longest = Math.max(...line.split(' ').map((w) => w.length))
+    for (let width = longest; width <= line.length; width++) {
+      const lines = wrap(line, width)
+      if (lines.length <= want) {
+        spare -= lines.length - 1
+        return lines
+      }
+    }
+    return [line]
+  })
+}
+
+/** "Your words": whatever the person types, in a bold, a script and a serif style. */
+function customWords(text: string, variant: number): Piece[] {
+  const lines = wordLines(text)
+  const leading = [1, 1.28, 1.08][variant] ?? 1
+  // Big for a word or two; shorter per line as lines are added so the block stays on the panel.
+  // Lines too wide for the panel shrink further when drawn (see `fit`).
+  const size = Math.min([0.36, 0.26, 0.34][variant] ?? 0.36, 0.78 / (lines.length * leading))
+  return words(variant, { lines, fonts: [FONT.heavy, FONT.script, FONT.didone], size, leading })
 }
 
 const star = (x: number, y: number, r: number, rot = 0): Piece => ({ shape: 'star', x, y, r, rot })
@@ -442,6 +501,10 @@ export const FRAMES: FrameDef[] = [
   {
     key: 'star-sprinkle', name: 'Star sprinkle', category: 'stars', rule: 'nonzero',
     build: (r, aspect) => scatter(r, 48, ['star'], [0.016, 0.026], [Math.max(1, aspect) * 0.94, Math.max(1, 1 / aspect) * 0.94], [0, 0], 2.2),
+  },
+  {
+    key: 'custom', name: 'Your words', category: 'words', rule: 'nonzero', ownVariants: true,
+    build: (_r, _aspect, v, text) => customWords(text, v),
   },
   {
     key: 'studying', name: 'Stu(dying)', category: 'words', rule: 'nonzero', ownVariants: true,
@@ -732,9 +795,9 @@ function hash(text: string): number {
 }
 
 /** Variants 0–2 re-roll the pattern and mirror it, so "1 · 2 · 3" feel genuinely different. */
-export function piecesFor(key: string, variant: number, aspect: number): Piece[] {
+export function piecesFor(key: string, variant: number, aspect: number, text = ''): Piece[] {
   const def = FRAME_BY_KEY[key] ?? FRAMES[0]
-  const pieces = def.build(seeded(hash(key) + variant * 7919), aspect, variant)
+  const pieces = def.build(seeded(hash(key) + variant * 7919), aspect, variant, text)
   if (def.ownVariants) return pieces
   if (variant === 1) return pieces.map((p) => ({ ...p, x: -p.x, rot: -p.rot }))
   if (variant === 2) return pieces.map((p) => ({ ...p, x: -p.x, y: -p.y }))

@@ -24,18 +24,20 @@ Your photo never leaves your device. There's no server and no upload, and once t
 
 ## Features
 
-### ✂️ 36 frames in 7 categories
+### ✂️ 37 frames in 7 categories
 | Category | Frames |
 |---|---|
 | **Stars** | star swarm, spiral, ring, orbit, rows, sprinkle, shooting stars, two galaxies, stars & snowflakes, star confetti, one star |
-| **Words** | Stu(dying), Ew., I'M TOO SEXY FOR ALL THIS STRESS., main character energy, delulu is the solulu, it's giving, no thoughts, touch grass, slay |
+| **Words** | **your own words**, Stu(dying), Ew., I'M TOO SEXY FOR ALL THIS STRESS., main character energy, delulu is the solulu, it's giving, no thoughts, touch grass, slay |
 | **Pixel** | pixel spiral, pixel flower, pixel heart |
 | **Hearts** | heart swarm, heart trail, one heart |
 | **Nature** | bird flock, falling leaves, daisies, moon & stars |
 | **Shapes** | sparkle burst, polka dots, confetti |
 | **Stamps** | portrait, landscape and square |
 
-Every frame comes in three styles (**1 · 2 · 3**). Drag the frame to move it and pinch or scroll to resize it. It snaps to the centre, and **reset position** puts it back where it started.
+Every frame comes in three styles (**1 · 2 · 3**).
+
+**Your words** cuts out whatever you type, in a bold, a script or a serif style. Press Enter for a new line (up to 4), and long phrases wrap on their own. Stuck for ideas? Tap 🎲 **Surprise me** for random slang. Drag the frame to move it and pinch or scroll to resize it. It snaps to the centre, and **reset position** puts it back where it started.
 
 ### 🧩 Slider puzzle
 <img src="docs/puzzle.png" alt="The same photo as a solved 4 × 3 slider puzzle with a white blank tile, next to a shuffled version." width="100%">

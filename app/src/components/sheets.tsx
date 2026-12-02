@@ -3,7 +3,7 @@ import { FONTS, FONT_GROUPS, cropRect, fontCss, paperPanel, type Aspect, type Cr
 import { DEFAULT_LOOK, PRESETS, type Look, type PresetId } from '../lib/look'
 import { FRAME_COLOURS, PAPER_COLOURS, TEXT_COLOURS } from '../lib/palette'
 import { PAPERS, paperSheet, type PaperKind } from '../lib/paper'
-import { CATEGORIES, DEFAULT_PLACEMENT, FRAMES, type Category } from '../lib/patterns'
+import { CATEGORIES, DEFAULT_PLACEMENT, FRAMES, MAX_WORDS_LENGTH, MAX_WORD_LINES, SLANG, type Category } from '../lib/patterns'
 import JellyRadio from './JellyRadio'
 import { JELLY_THEME } from '../lib/jelly'
 import { ColourDots, ScrollRow, Sheet, Slider } from './controls'
@@ -37,13 +37,22 @@ interface FrameSheetProps {
   sourceVersion: string
   design: Design
   onChange: (patch: Partial<Design>) => void
+  /** Live card, shown while the "Your words" frame is chosen so typing is visible. */
+  preview?: ReactNode
 }
 
-export function FrameSheet({ open, onClose, source, sourceVersion, design, onChange }: FrameSheetProps) {
+export function FrameSheet({ open, onClose, source, sourceVersion, design, onChange, preview }: FrameSheetProps) {
   const [category, setCategory] = useState<Category | 'all'>('all')
   const shown = FRAMES.filter((f) => category === 'all' || f.category === category)
+  const custom = design.frame === 'custom'
+  // Typing picks the "Your words" frame; its style and position stay if it was already chosen.
+  const setWords = (words: string) => onChange(custom ? { words } : { words, frame: 'custom', variant: 0, place: DEFAULT_PLACEMENT })
+  const surprise = () => {
+    const options = SLANG.filter((s) => s !== design.words)
+    setWords(options[Math.floor(Math.random() * options.length)])
+  }
   return (
-    <Sheet open={open} onClose={onClose} title="Choose a frame" subtitle="Previewed with your photo.">
+    <Sheet open={open} onClose={onClose} title="Choose a frame" subtitle="Previewed with your photo." preview={custom ? preview : undefined}>
       <p className="eyebrow">Frame colour</p>
       <ColourDots mixer label="Frame colour" swatches={FRAME_COLOURS} value={design.frameColor} onChange={(frameColor) => onChange({ frameColor })} />
       <hr />
@@ -62,6 +71,24 @@ export function FrameSheet({ open, onClose, source, sourceVersion, design, onCha
           barge={4}
         />
       </ScrollRow>
+      {(custom || category === 'words') && (
+        <div className="words-field">
+          <label className="eyebrow" htmlFor="frame-words">Your words</label>
+          <textarea
+            id="frame-words"
+            className="text-input words-input"
+            value={design.words}
+            rows={2}
+            maxLength={MAX_WORDS_LENGTH}
+            placeholder={'type anything\nnew line = new line'}
+            onChange={(event) => setWords(event.target.value.split('\n').slice(0, MAX_WORD_LINES).join('\n'))}
+          />
+          <div className="words-actions">
+            <button type="button" className="pill" onClick={surprise}>🎲 Surprise me</button>
+            <span className="words-count" aria-live="polite">{design.words.length}/{MAX_WORDS_LENGTH} · up to {MAX_WORD_LINES} lines</span>
+          </div>
+        </div>
+      )}
       <div className="thumb-grid">
         {shown.map((f, i) => (
           <button
@@ -76,8 +103,8 @@ export function FrameSheet({ open, onClose, source, sourceVersion, design, onCha
                 <Thumb
                   label={f.name}
                   delay={i * 12}
-                  art={`${f.key}:${design.paper}:${design.paperColor}:${source.width}x${source.height}:${sourceVersion}`}
-                  paint={() => paperPanel(source, { frame: f.key, variant: 0, place: DEFAULT_PLACEMENT, paper: design.paper, paperColor: design.paperColor, shadow: 30 })}
+                  art={`${f.key}:${design.paper}:${design.paperColor}:${source.width}x${source.height}:${sourceVersion}${f.key === 'custom' ? `:${design.words}` : ''}`}
+                  paint={() => paperPanel(source, { frame: f.key, variant: 0, words: design.words, place: DEFAULT_PLACEMENT, paper: design.paper, paperColor: design.paperColor, shadow: 30 })}
                 />
               )}
               {design.frame === f.key && <span className="thumb-check" aria-hidden="true">✓</span>}
