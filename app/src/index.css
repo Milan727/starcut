@@ -332,6 +332,11 @@ svg { display: block; }
 .thumb-name { font-size: 20px; }
 
 .text-input { width: 100%; padding: 14px 18px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface-2); margin-bottom: 18px; }
+.words-field { margin: 4px 0 14px; }
+.words-field .eyebrow { display: block; }
+.words-input { display: block; margin-bottom: 10px; resize: none; font: 600 18px/1.3 var(--font); }
+.words-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.words-count { font-size: 13px; color: var(--muted, inherit); opacity: 0.75; }
 .font-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
 .font-option {
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px;

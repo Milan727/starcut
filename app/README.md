@@ -6,9 +6,9 @@ Everything runs in the browser. Photos are never uploaded.
 
 ## Features
 
-- **36 generated frames** in seven categories:
+- **37 generated frames** in seven categories:
   - **Stars:** star swarm, spiral, ring, orbit, rows, sprinkle, shooting stars, two galaxies, stars & snowflakes, star confetti, one star.
-  - **Words:** cut-out slang such as Stu(dying), Ew., main character energy, delulu is the solulu, touch grass and slay.
+  - **Words:** your own typed words (with a 🎲 random-slang button), plus cut-out slang such as Stu(dying), Ew., main character energy, delulu is the solulu, touch grass and slay.
   - **Pixel:** spiral, flower and heart pixel art with pixel sparkles.
   - **Hearts:** heart swarm, heart trail, one heart.
   - **Nature:** bird flock, falling leaves, daisies, moon & stars.
